@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI计算器 - 身体质量指数</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+        }
+        
+        .calculator {
+            padding: 30px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        .input-group input:focus {
+            border-color: #4facfe;
+            outline: none;
+        }
+        
+        .unit-selector {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        .unit-option {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            background: #f5f7fa;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .unit-option:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+        
+        .unit-option:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .unit-option.active {
+            background: #4facfe;
+            color: white;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .result {
+            margin-top: 30px;
+            text-align: center;
+            display: none;
+        }
+        
+        .bmi-value {
+            font-size: 48px;
+            font-weight: 700;
+            margin: 10px 0;
+            color: #333;
+        }
+        
+        .bmi-category {
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        
+        .underweight {
+            background-color: #ffeb3b;
+            color: #333;
+        }
+        
+        .normal {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .overweight {
+            background-color: #ff9800;
+            color: white;
+        }
+        
+        .obese {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        .advice {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: left;
+        }
+        
+        .advice h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .advice p {
+            line-height: 1.6;
+            color: #555;
+        }
+        
+        .bmi-scale {
+            display: flex;
+            margin-top: 20px;
+            background: #f5f7fa;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .scale-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px 5px;
+            font-size: 12px;
+        }
+        
+        .scale-underweight {
+            background-color: #ffeb3b;
+        }
+        
+        .scale-normal {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .scale-overweight {
+            background-color: #ff9800;
+            color: white;
+        }
+        
+        .scale-obese {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 20px 15px;
+            }
+            
+            .calculator {
+                padding: 20px;
+            }
+            
+            .bmi-value {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>BMI计算器</h1>
+            <p>身体质量指数 (Body Mass Index)</p>
+        </div>
+        
+        <div class="calculator">
+            <div class="unit-selector">
+                <div class="unit-option active" id="metric-unit">公制 (kg/cm)</div>
+                <div class="unit-option" id="imperial-unit">英制 (lb/in)</div>
+            </div>
+            
+            <div class="input-group">
+                <label for="weight">体重</label>
+                <input type="number" id="weight" placeholder="请输入体重">
+                <span id="weight-unit">kg</span>
+            </div>
+            
+            <div class="input-group">
+                <label for="height">身高</label>
+                <input type="number" id="height" placeholder="请输入身高">
+                <span id="height-unit">cm</span>
+            </div>
+            
+            <button id="calculate-btn">计算 BMI</button>
+            
+            <div class="result" id="result">
+                <h2>您的 BMI 指数</h2>
+                <div class="bmi-value" id="bmi-value">--</div>
+                <div class="bmi-category" id="bmi-category">--</div>
+                
+                <div class="advice">
+                    <h3>健康建议</h3>
+                    <p id="advice-text">请输入您的身高和体重以获取个性化建议。</p>
+                </div>
+                
+                <div class="bmi-scale">
+                    <div class="scale-item scale-underweight">偏瘦<br>&lt; 18.5</div>
+                    <div class="scale-item scale-normal">正常<br>18.5 - 24.9</div>
+                    <div class="scale-item scale-overweight">超重<br>25 - 29.9</div>
+                    <div class="scale-item scale-obese">肥胖<br>&ge; 30</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const metricUnit = document.getElementById('metric-unit');
+        const imperialUnit = document.getElementById('imperial-unit');
+        const weightInput = document.getElementById('weight');
+        const heightInput = document.getElementById('height');
+        const weightUnit = document.getElementById('weight-unit');
+        const heightUnit = document.getElementById('height-unit');
+        const calculateBtn = document.getElementById('calculate-btn');
+        const resultDiv = document.getElementById('result');
+        const bmiValue = document.getElementById('bmi-value');
+        const bmiCategory = document.getElementById('bmi-category');
+        const adviceText = document.getElementById('advice-text');
+        
+        // 当前单位系统（默认公制）
+        let isMetric = true;
+        
+        // 切换单位系统
+        metricUnit.addEventListener('click', function() {
+            if (!isMetric) {
+                isMetric = true;
+                metricUnit.classList.add('active');
+                imperialUnit.classList.remove('active');
+                weightUnit.textContent = 'kg';
+                heightUnit.textContent = 'cm';
+                weightInput.placeholder = '请输入体重';
+                heightInput.placeholder = '请输入身高';
+                // 清空输入和结果
+                weightInput.value = '';
+                heightInput.value = '';
+                resultDiv.style.display = 'none';
+            }
+        });
+        
+        imperialUnit.addEventListener('click', function() {
+            if (isMetric) {
+                isMetric = false;
+                imperialUnit.classList.add('active');
+                metricUnit.classList.remove('active');
+                weightUnit.textContent = 'lb';
+                heightUnit.textContent = 'in';
+                weightInput.placeholder = '请输入体重';
+                heightInput.placeholder = '请输入身高';
+                // 清空输入和结果
+                weightInput.value = '';
+                heightInput.value = '';
+                resultDiv.style.display = 'none';
+            }
+        });
+        
+        // 计算BMI
+        calculateBtn.addEventListener('click', function() {
+            const weight = parseFloat(weightInput.value);
+            const height = parseFloat(heightInput.value);
+            
+            if (isNaN(weight) || isNaN(height) || weight <= 0 || height <= 0) {
+                alert('请输入有效的体重和身高值！');
+                return;
+            }
+            
+            let bmi;
+            if (isMetric) {
+                // 公制计算：BMI = 体重(kg) / 身高(m)^2
+                bmi = weight / Math.pow(height / 100, 2);
+            } else {
+                // 英制计算：BMI = 体重(lb) / 身高(in)^2 * 703
+                bmi = (weight / Math.pow(height, 2)) * 703;
+            }
+            
+            // 保留一位小数
+            bmi = Math.round(bmi * 10) / 10;
+            
+            // 显示结果
+            bmiValue.textContent = bmi;
+            
+            // 分类和建议
+            let category, advice;
+            if (bmi < 18.5) {
+                category = '体重过轻';
+                bmiCategory.className = 'bmi-category underweight';
+                advice = '您的体重低于正常范围。建议增加营养摄入，进行适当的力量训练来增加肌肉质量。请咨询营养师或医生获取个性化建议。';
+            } else if (bmi < 25) {
+                category = '正常体重';
+                bmiCategory.className = 'bmi-category normal';
+                advice = '恭喜！您的体重在健康范围内。继续保持均衡饮食和规律运动，维持这一健康状态。';
+            } else if (bmi < 30) {
+                category = '超重';
+                bmiCategory.className = 'bmi-category overweight';
+                advice = '您的体重略高于正常范围。建议调整饮食结构，减少高热量食物摄入，增加有氧运动。咨询专业人士获取减重计划。';
+            } else {
+                category = '肥胖';
+                bmiCategory.className = 'bmi-category obese';
+                advice = '您的体重明显高于正常范围，可能增加健康风险。建议咨询医生或营养师，制定科学的减重计划，结合饮食控制和体育锻炼。';
+            }
+            
+            bmiCategory.textContent = category;
+            adviceText.textContent = advice;
+            
+            // 显示结果区域
+            resultDiv.style.display = 'block';
+        });
+    </script>
+</body>
+</html>
